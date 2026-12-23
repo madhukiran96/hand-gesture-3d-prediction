@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gesture 3D Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">G<span>3</span></span><span>GESTURE <b>3D STUDIO</b><small>DRAW IN AIR. BUILD IN 3D.</small></span></a>
+      <div class="top-actions"><span class="system-status"><i></i> LOCAL WORKSPACE</span><button id="apiOpen" class="button button-outline">Gemini API Key</button></div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div><div class="eyebrow">AI-POWERED CREATION WORKSPACE</div><h1>From a gesture to a <em>dimension.</em></h1><p>Sketch an idea in the air. Let Gemini interpret it. Watch it take shape in 3D.</p></div>
+        <div class="step-track"><span class="active">01 <b>DRAW</b></span><span>02 <b>ANALYZE</b></span><span>03 <b>GENERATE</b></span></div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel draw-panel">
+          <div class="panel-heading"><div><span class="eyebrow">INPUT STUDIO / 01</span><h2>Gesture canvas</h2></div><span class="live-pill"><i></i> LIVE INPUT</span></div>
+          <div class="camera-stage" id="cameraStage">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="handOverlay"></canvas>
+            <div class="camera-placeholder" id="cameraPlaceholder"><div class="camera-icon">◎</div><b>Camera preview</b><span>Enable your camera to begin drawing in the air.</span><button id="startCamera" class="button button-gold">Enable webcam</button></div>
+            <div class="camera-hint">INDEX FINGER · DRAW / TWO FINGERS · PAUSE</div>
+            <div class="finger-cursor" id="fingerCursor"></div>
+          </div>
+          <div class="gesture-row"><span class="gesture-dot"></span><span id="gestureStatus">Camera is not active</span><span class="landmark-count" id="landmarkCount">0 / 21 LANDMARKS</span></div>
+          <div class="canvas-heading"><div><span class="eyebrow">YOUR SKETCH</span><b>Drawing surface</b></div><span class="hint">Use finger or mouse</span></div>
+          <div class="drawing-wrap"><canvas id="drawingCanvas" width="900" height="500"></canvas><span class="canvas-watermark">GESTURE 3D / CANVAS</span></div>
+          <div class="tool-row">
+            <div class="tool-group"><button class="tool active" data-color="#d9bd8b" title="Gold"><i style="background:#d9bd8b"></i></button><button class="tool" data-color="#f1eee7" title="Ivory"><i style="background:#f1eee7"></i></button><button class="tool" data-color="#a6b3b8" title="Silver"><i style="background:#a6b3b8"></i></button><button class="tool" data-color="#b8795d" title="Bronze"><i style="background:#b8795d"></i></button></div>
+            <label class="brush-control">BRUSH <input id="brushSize" type="range" min="2" max="18" value="6"><span id="brushValue">6</span></label>
+          </div>
+          <div class="action-row"><button id="undoBtn" class="button button-outline">↶ Undo</button><button id="redoBtn" class="button button-outline">↷ Redo</button><button id="clearBtn" class="button button-ghost">Clear</button><button id="analyzeBtn" class="button button-gold primary-action">Analyze &amp; build <span>↗</span></button></div>
+          <div class="gesture-tip"><span>✧</span> Raise your index finger and lower your middle finger to draw. Other gestures pause drawing.</div>
+        </div>
+
+        <div class="panel output-panel">
+          <div class="panel-heading"><div><span class="eyebrow">OUTPUT STUDIO / 02</span><h2>3D environment</h2></div><button id="autoRotate" class="toggle active">AUTO ROTATE <i></i></button></div>
+          <div class="viewer" id="viewer"><div id="threeRoot"></div><div class="viewer-empty" id="viewerEmpty"><div class="cube-mark">◇</div><b>Your object will appear here</b><span>Draw something, then select Analyze &amp; build.</span></div><div class="viewer-label">PERSPECTIVE / REAL-TIME RENDER</div><div class="viewer-controls"><button id="resetView" title="Reset camera">⌖</button><span>DRAG TO ORBIT · SCROLL TO ZOOM</span></div></div>
+          <div class="object-info"><div><span class="eyebrow">GEMINI RECOGNITION</span><h3 id="objectName">Awaiting your sketch</h3><p id="objectDescription">Your drawing analysis will appear here.</p></div><div class="confidence"><span>CONFIDENCE</span><b id="confidenceValue">—</b></div></div>
+          <div class="component-section"><div class="section-line"><span>MODEL COMPONENTS</span><span id="componentCount">0 PARTS</span></div><div id="componentList" class="component-list"><span class="empty-components">No geometry generated yet.</span></div></div>
+          <div class="export-row"><button id="downloadBtn" class="button button-gold" disabled>↓ Export GLB</button><button id="resetAllBtn" class="button button-outline">Reset workspace</button></div>
+          <p class="disclaimer">3D geometry is an AI-guided procedural approximation, not an exact reconstruction of the original sketch.</p>
+        </div>
+      </section>
+      <footer><span>GESTURE 3D STUDIO <b>·</b> EXPERIMENTAL CREATIVE TOOL</span><span>BUILT WITH MEDIAPIPE · GEMINI · THREE.JS</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal"><button class="modal-close" id="apiClose">×</button><span class="eyebrow">CONNECT YOUR AI ENGINE</span><h2>Gemini API key</h2><p>Your key is sent to the local Flask backend and is not placed in browser JavaScript. It remains in server memory for this session.</p><label for="apiKey">GOOGLE GEMINI API KEY</label><input id="apiKey" type="password" placeholder="Paste your Gemini API key" autocomplete="off"><button id="saveApi" class="button button-gold full">Connect Gemini</button><div id="apiMessage" class="api-message"></div><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noreferrer">Get an API key from Google AI Studio ↗</a></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
